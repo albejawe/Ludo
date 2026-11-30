@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {create,roll,move,legal,choose,path,coords} from '../lib/game.ts';
+import test from 'node:test';import assert from 'node:assert/strict';import {create,roll,move,legal,choose,path,coords,movementSteps,diceFrames} from '../lib/game.ts';
 test('entry and extra turn',()=>{let g=create(2,false,'classic',false);g=roll(g,5);assert.equal(g.turn,1);g=move(roll(g,6),0);assert.equal(g.players[1].pieces[0],0);assert.equal(g.turn,1)});
 test('third six forfeits',()=>{let g=create(2,false,'classic',false);g=move(roll(g,6),0);g=move(roll(g,6),1);g=roll(g,6);assert.equal(g.turn,1)});
 test('invalid actions ignored',()=>{let g=create(2,false,'classic',false);assert.equal(move(g,0),g);assert.equal(roll(g,7),g);g=roll(g,6);assert.equal(move(g,9),g)});
@@ -6,3 +6,7 @@ test('capture and safety',()=>{let g=create(2,false,'classic',false);g.players[0
 test('exact finish and win',()=>{let g=create(2,false,'classic',false);g.players[0].pieces=[56,56,56,55];assert.equal(legal(g,2).length,0);g=move(roll(g,1),3);assert.equal(g.winner,0);assert.equal(g.phase,'end')});
 test('track coordinates',()=>{assert.equal(new Set(path.map(x=>x.join(','))).size,52);for(const p of create(4,false,'classic',false).players)for(let i=-1;i<=56;i++){const [r,c]=coords(p.id,i,0);assert.ok(r>=0&&r<15&&c>=0&&c<15)}});
 test('80 seeded matches finish without invalid positions',()=>{let seed=12;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};for(let j=0;j<80;j++){let g=create(j%2?2:4,true,j%3?'classic':'quick',j%4===0);let steps=0;while(g.phase!=='end'&&steps++<20000){g=g.phase==='roll'?roll(g,Math.floor(rnd()*6)+1):move(g,choose(g,'hard',rnd));assert.ok(g.players.every(p=>p.pieces.every(v=>Number.isInteger(v)&&v>=-1&&v<=56)))}assert.equal(g.phase,'end')}});
+
+test('movement animation visits each intervening square including home lane',()=>{let g=create(2,false,'classic',false);g.players[0].pieces[0]=48;g=roll(g,5);assert.deepEqual(movementSteps(g,0),[49,50,51,52,53]);assert.equal(g.players[0].pieces[0],48);assert.equal(move(g,0).players[0].pieces[0],53)});
+test('movement animation entry, illegal selection, exact finish',()=>{let g=roll(create(2,false,'classic',false),6);assert.deepEqual(movementSteps(g,0),[0]);assert.deepEqual(movementSteps(g,4),[]);g=create(2,false,'classic',false);g.players[0].pieces[0]=54;g=roll(g,2);assert.deepEqual(movementSteps(g,0),[55,56])});
+test('dice animation displays all six faces then stops on actual result',()=>{for(let d=1;d<=6;d++){const frames=diceFrames(d);assert.equal(new Set(frames.slice(0,6)).size,6);assert.equal(frames.at(-1),d);assert.ok(frames.every(n=>n>=1&&n<=6))}});
