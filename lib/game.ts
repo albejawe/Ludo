@@ -25,4 +25,4 @@ export function randomDie(){const a=new Uint32Array(1);do{crypto.getRandomValues
 /** Visual-only intermediate positions: authoritative move is applied once after the last step. */
 export function movementSteps(s:Game,index:number):number[]{if(s.phase!=='move'||!legal(s).includes(index))return [];const old=active(s).pieces[index];return old<0?[0]:Array.from({length:s.dice},(_,i)=>old+i+1)}
 /** Every face is shown before the independently drawn result. */
-export function diceFrames(final:number):number[]{const first=final%6;return [...Array.from({length:6},(_,i)=>(first+i)%6+1),((final+2)%6)+1,((final+4)%6)+1,final]}
+export function diceFrames(final:number):number[]{const first=final%6;const cycle=Array.from({length:6},(_,i)=>(first+i)%6+1);return [...cycle,...cycle,...cycle.slice(0,4),final]}
