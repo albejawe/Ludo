@@ -5,3 +5,5 @@ Node 22.16+ required. Run npm install, npm test, npm run dev. Production: npm ru
 
 ## V2 visuals
 Six actual CSS 3D cube faces, 2.6-second roll and result hold; 400ms per token step; rotated board so player red is bottom-right, illustrated avatars, four theme choices, route preview, capture and castle particles, victory confetti. Uses CSS/SVG/React, no WebGL dependencies. Browser visual and production build verification required.
+
+Bundled IBM Plex Sans Arabic and original SVG lobby art. Single legal move previews automatically on touch devices.
